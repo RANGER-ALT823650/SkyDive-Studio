@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src data: blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src data:; base-uri 'none'; form-action 'none'"
+    />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <link rel="icon" href="data:," />
+    <title>SkyDive Studio · 流式文字</title>
+    <style>
+      /*STYLE*/
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="logo">
+        <svg viewBox="0 0 42 24" width="39" height="24">
+          <circle cx="3" cy="12" r="2.6" />
+          <circle cx="14" cy="12" r="5.2" />
+          <circle cx="32" cy="12" r="9.8" /></svg
+        >SkyDive <span>Studio</span>
+      </div>
+      <div class="divider"></div>
+      <span class="offline"><i data-icon="shield"></i>仅本机处理</span>
+      <div class="spacer"></div>
+      <span class="last-folder" hidden></span>
+      <button id="save" aria-label="保存工程" class="flat" title="保存包含原图与设置的工程">
+        <i data-icon="save"></i><span>保存工程</span>
+      </button>
+      <button data-export="mp4" class="video"><i data-icon="movie"></i>导出视频</button>
+      <div class="pair">
+        <button data-export="live"><i data-icon="live"></i>导出实况</button
+        ><button id="more" aria-label="更多导出选项" aria-expanded="false"><i data-icon="down"></i></button>
+        <div id="menu" hidden>
+          <div class="last-folder" hidden></div>
+          <button data-export="zip"><i data-icon="download"></i>实况 ZIP · JPG + MOV</button
+          ><button id="poster"><i data-icon="image"></i>静态封面 · PNG</button>
+        </div>
+      </div>
+    </header>
+    <main>
+      <aside id="left">
+        <section>
+          <div class="line">
+            <h2><i data-icon="image"></i>背景图片</h2>
+            <button class="text" id="example">还原示例</button>
+          </div>
+          <input
+            type="file"
+            id="file"
+            accept="image/png,image/jpeg,image/webp,image/avif,image/bmp,.skydive"
+            hidden
+          />
+          <button id="picker" title="选择图片或打开 .skydive 工程">
+            <canvas id="thumb" width="88" height="102"></canvas
+            ><span><b id="name"></b><small id="dimensions"></small></span><i data-icon="replace"></i>
+          </button>
+          <button id="import"><i data-icon="upload"></i>导入图片或工程</button>
+          <div class="line field">
+            <label for="ratio">画幅</label
+            ><select id="ratio">
+              <option value="auto">原图比例</option>
+              <option value="9:16">9 : 16　竖屏</option>
+              <option value="3:4">3 : 4　竖屏</option>
+              <option value="1:1">1 : 1　方形</option>
+              <option value="4:3">4 : 3　横屏</option>
+              <option value="16:9">16 : 9　横屏</option>
+            </select>
+          </div>
+          <div id="cropBox" hidden>
+            <label class="line" for="crop">裁切起点 <span id="cropVal"></span></label
+            ><input type="range" aria-label="裁切起点" id="crop" min="0" max="0" step="1" />
+          </div>
+        </section>
+        <section>
+          <div class="line">
+            <h2><i data-icon="type"></i>文字排版</h2>
+            <small id="lineCount"></small>
+          </div>
+          <textarea
+            id="words"
+            rows="3"
+            maxlength="2000"
+            placeholder="输入文字或 Emoji，回车换行"
+            spellcheck="false"
+            aria-label="流式文字"
+          ></textarea>
+          <div class="line note"><small>回车换行，保留空行</small><small id="actual"></small></div>
+          <div class="line field">
+            <div id="align" class="segment">
+              <button data-align="left" aria-label="左对齐"><i data-icon="left"></i></button>
+              <button data-align="center" aria-label="居中对齐"><i data-icon="center"></i></button>
+              <button data-align="right" aria-label="右对齐"><i data-icon="right"></i></button>
+            </div>
+            <label class="color" title="文字和引导点颜色"
+              ><input id="color" type="color" value="#ffffff" /><span id="hex">#FFFFFF</span></label
+            >
+          </div>
+          <div class="line field">
+            <label for="weight">字重</label
+            ><select id="weight">
+              <option value="400">常规</option>
+              <option value="550">中等</option>
+              <option value="680" selected>半粗体</option>
+              <option value="800">粗体</option>
+            </select>
+          </div>
+          <div id="types"></div>
+        </section>
+        <section>
+          <div class="line">
+            <h2><i data-icon="move"></i>位置</h2>
+            <button id="copy" class="text"><i data-icon="copy"></i>复制参数</button>
+          </div>
+          <div class="line coords">
+            <label>X<input type="number" id="x" aria-label="水平位置" /></label
+            ><label>Y<input type="number" id="y" aria-label="垂直位置" /></label>
+          </div>
+          <div class="centers">
+            <button id="cx"><i data-icon="cx"></i>水平居中</button
+            ><button id="cy"><i data-icon="cy"></i>垂直居中</button>
+          </div>
+          <textarea readonly hidden id="copied" aria-label="复制设置"></textarea>
+        </section>
+      </aside>
+      <article>
+        <div class="canvasinfo">
+          <span id="resolution"></span><span id="badge">60 FPS</span>
+          <div class="spacer"></div>
+          <button id="guide" class="text" aria-pressed="false"><i data-icon="box"></i>选框</button
+          ><button class="text" id="showCover"><i data-icon="image"></i>封面</button>
+        </div>
+        <div id="space">
+          <div id="screen" tabindex="0" role="group" aria-label="在画面中拖动文字，方向键微调">
+            <canvas id="view"></canvas>
+            <div id="selection" hidden></div>
+          </div>
+        </div>
+        <div class="hint" id="hint">拖动文字调整位置 · 方向键微调</div>
+        <div id="transport">
+          <div class="line">
+            <button class="flat" id="start" title="从头播放" aria-label="从头播放">
+              <i data-icon="reset"></i></button
+            ><button id="play" aria-label="播放"></button>
+            <div id="time"></div>
+            <div class="spacer"></div>
+            <button class="flat" id="alignFrame" title="检查白点和字形是否等高">对齐帧</button>
+            <button class="flat" id="loop" aria-pressed="false" aria-label="循环播放" title="循环播放">
+              <i data-icon="loop"></i>
+            </button>
+            <select id="speedPreview" aria-label="预览速度">
+              <option value="1">1×</option>
+              <option value=".5">0.5×</option>
+              <option value=".25">0.25×</option>
+            </select>
+          </div>
+          <div id="timeline">
+            <div id="marks"></div>
+            <input type="range" min="0" id="seek" step="1" aria-label="播放进度" />
+          </div>
+        </div>
+      </article>
+      <aside id="right">
+        <section>
+          <div class="line">
+            <h2><i data-icon="wave"></i>流式动效</h2>
+            <button class="text" id="reset"><i data-icon="reset"></i>恢复默认</button>
+          </div>
+          <div id="preset"><span id="presetName">SkyDive · V3</span><span id="presetTag"></span></div>
+          <div id="motion"></div>
+        </section>
+        <section>
+          <div class="line">
+            <h2><i data-icon="spark"></i>出字</h2>
+          </div>
+          <div id="ink"></div>
+        </section>
+        <section>
+          <div class="line">
+            <h2><i data-icon="disc"></i>引导点</h2>
+            <button class="text" id="equal">与字形等高</button>
+          </div>
+          <div id="ball"></div>
+          <small id="metric"></small>
+        </section>
+      </aside>
+    </main>
+    <div id="drop" hidden><i data-icon="upload"></i>松开以导入图片或工程</div>
+    <div id="exportStatus" role="status" hidden></div>
+    <script>
+      /*SCRIPTS*/
+    </script>
+  </body>
+</html>

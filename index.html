@@ -1,0 +1,2973 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src data: blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src data:; base-uri 'none'; form-action 'none'"
+    />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <link rel="icon" href="data:," />
+    <title>SkyDive Studio · 流式文字</title>
+    <style>
+      :root {
+  color-scheme: dark;
+  --bg: #101113;
+  --panel: #1a1b1f;
+  --edge: #303136;
+  --field: #24262a;
+  --accent: #c1fa63;
+  --fg: #f2f3f4;
+  --sub: #a4a6b0;
+  --muted: #8c909b;
+  font:
+    13px -apple-system,
+    BlinkMacSystemFont,
+    'PingFang SC',
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+* {
+  box-sizing: border-box;
+}
+body,
+h2 {
+  margin: 0;
+}
+body {
+  background: var(--bg);
+  color: var(--fg);
+}
+button,
+select,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button,
+select {
+  cursor: pointer;
+}
+button,
+select,
+input,
+textarea {
+  border: 1px solid transparent;
+  outline: none;
+  border-radius: 8px;
+  background: var(--field);
+}
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  gap: 7px;
+  transition:
+    background 0.12s,
+    color 0.12s;
+  height: 36px;
+  padding: 0 13px;
+  font-weight: 500;
+}
+button:hover,
+select:hover {
+  background: #34363b;
+}
+button:active {
+  transform: translateY(1px);
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+[hidden] {
+  display: none !important;
+}
+select {
+  padding: 0 9px;
+  height: 32px;
+}
+i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+i svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+header,
+.logo,
+.line,
+.pair,
+.canvasinfo,
+.segment,
+.coords label,
+.color,
+.centers,
+#preset,
+.control,
+.number,
+#time {
+  display: flex;
+  align-items: center;
+}
+.line,
+#preset {
+  justify-content: space-between;
+}
+.spacer {
+  flex: 1;
+}
+header {
+  height: 65px;
+  background: #17181b;
+  border-bottom: 1px solid var(--edge);
+  padding: 0 24px;
+  gap: 10px;
+  position: relative;
+  z-index: 4;
+}
+.logo {
+  font-size: 21px;
+  font-weight: 735;
+  letter-spacing: -0.7px;
+}
+.logo span {
+  font-weight: 400;
+  color: #b3b4bc;
+  margin-left: 5px;
+}
+.logo svg {
+  fill: var(--accent);
+  margin-right: 10px;
+}
+.divider {
+  height: 19px;
+  border-left: 1px solid #3b3c40;
+  margin: 0 10px;
+}
+.offline {
+  font-size: 12px;
+  color: var(--sub);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.offline i svg {
+  width: 15px;
+}
+.last-folder {
+  color: var(--sub);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: min(23vw, 280px);
+}
+#menu .last-folder {
+  display: none;
+  max-width: 205px;
+  padding: 8px 12px;
+}
+.video {
+  background: #292b30;
+  border-color: #393b40;
+}
+.pair {
+  position: relative;
+}
+.pair > button {
+  background: var(--accent);
+  color: #1a260d;
+  font-weight: 630;
+  border-radius: 8px 0 0 8px;
+}
+.pair > button:hover,
+#play:hover {
+  background: #d1ff8a;
+}
+.pair > #more {
+  padding: 0 7px;
+  border-radius: 0 8px 8px 0;
+  border-left: 1px solid #1b270e33;
+}
+#menu {
+  position: absolute;
+  right: 0;
+  top: 43px;
+  background: #232529;
+  border: 1px solid #3c3e43;
+  box-shadow: 0 12px 30px #0008;
+  padding: 5px;
+  border-radius: 12px;
+}
+#menu button {
+  display: flex;
+  width: 100%;
+  justify-content: flex-start;
+}
+main {
+  display: grid;
+  grid-template-columns: clamp(286px, 22vw, 360px) minmax(0, 1fr) clamp(300px, 23vw, 370px);
+  height: calc(100dvh - 65px);
+  min-height: 510px;
+}
+aside {
+  background: var(--panel);
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #3c3e44 transparent;
+}
+#left {
+  border-right: 1px solid var(--edge);
+}
+#right {
+  border-left: 1px solid var(--edge);
+}
+section {
+  padding: 21px 22px;
+  border-bottom: 1px solid var(--edge);
+}
+section:last-child {
+  border: 0;
+}
+h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 15px;
+  font-weight: 630;
+}
+h2 i {
+  color: #d1d3d8;
+}
+.text,
+.flat {
+  background: none;
+  color: var(--sub);
+}
+.text {
+  padding: 0;
+  gap: 4px;
+  height: 23px;
+  font-size: 12px;
+}
+.text:hover,
+.text[aria-pressed='true'],
+.flat[aria-pressed='true'] {
+  color: var(--accent);
+  background: none;
+}
+.text i svg {
+  width: 14px;
+  height: 14px;
+}
+.flat:hover {
+  color: white;
+  background: #ffffff0d;
+}
+small,
+.hint {
+  font-size: 12px;
+  color: var(--muted);
+}
+#picker {
+  width: 100%;
+  background: #111215;
+  justify-content: flex-start;
+  height: 65px;
+  gap: 12px;
+  padding: 7px 12px 7px 7px;
+  text-align: left;
+  margin: 16px 0 9px;
+  border-color: #333438;
+}
+#picker:hover {
+  border-color: #7c9056;
+}
+#picker span {
+  display: grid;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+#picker b {
+  font-size: 13px;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  font-weight: 550;
+}
+#picker i {
+  color: var(--sub);
+}
+#thumb {
+  width: 43px;
+  height: 49px;
+  border-radius: 5px;
+}
+#import {
+  width: 100%;
+  background: #c1fa6310;
+  color: var(--accent);
+  border: 1px dashed #c1fa6347;
+  font-size: 13px;
+}
+#import:hover {
+  background: #c1fa6320;
+}
+.field {
+  margin-top: 14px;
+  color: #c3c5cc;
+}
+.field select {
+  width: 60%;
+  color: #eceef1;
+}
+#cropBox {
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--sub);
+}
+textarea {
+  display: block;
+  width: 100%;
+  resize: vertical;
+  padding: 10px 13px;
+  line-height: 1.55;
+  background: #101114;
+  border-color: #35373b;
+  margin-top: 14px;
+  min-height: 74px;
+}
+#words {
+  font-size: 16px;
+  height: 87px;
+}
+.note {
+  margin-top: 7px;
+}
+.note small {
+  font-size: 11px;
+}
+.segment {
+  padding: 3px;
+  background: #111215;
+  border-radius: 9px;
+  gap: 1px;
+}
+.segment button {
+  width: 34px;
+  height: 27px;
+  background: none;
+  color: var(--sub);
+  border-radius: 6px;
+}
+.segment button[aria-pressed='true'] {
+  color: #f8f9fc;
+  background: #35373c;
+}
+.color {
+  position: relative;
+  background: var(--field);
+  gap: 8px;
+  font:
+    12px ui-monospace,
+    monospace;
+  border-radius: 8px;
+  padding: 0 10px;
+  height: 32px;
+  cursor: pointer;
+}
+#color {
+  appearance: none;
+  width: 17px;
+  height: 17px;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+}
+#color::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+#color::-webkit-color-swatch {
+  border: 1px solid #fff4;
+  border-radius: 5px;
+}
+.coords,
+.centers {
+  gap: 8px;
+  margin-top: 14px;
+}
+.coords label {
+  color: var(--sub);
+  background: #121316;
+  border: 1px solid #34363b;
+  flex: 1;
+  padding: 0 10px;
+  height: 34px;
+  border-radius: 8px;
+  min-width: 0;
+}
+input[type='number'] {
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  padding: 0;
+  text-align: right;
+  appearance: textfield;
+  background: none;
+  color: var(--fg);
+}
+input[type='number']::-webkit-inner-spin-button {
+  appearance: none;
+}
+input[type='number']:focus {
+  outline: 0;
+  color: var(--accent);
+}
+.centers {
+  margin-top: 8px;
+}
+.centers button {
+  flex: 1;
+  font-size: 12px;
+  color: #d0d1d7;
+  padding: 0 5px;
+}
+article {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 0;
+  min-width: 0;
+  background:
+    radial-gradient(#ffffff0e 0.9px, transparent 1px) center/17px 17px,
+    #101113;
+  position: relative;
+  overflow: hidden;
+}
+.canvasinfo {
+  height: 54px;
+  width: 100%;
+  padding: 0 25px;
+  gap: 15px;
+  font-size: 12px;
+  color: var(--sub);
+  flex: none;
+}
+#badge {
+  font:
+    10px ui-monospace,
+    monospace;
+  background: #242529;
+  border: 1px solid #33353a;
+  color: #b7b9c0;
+  padding: 3px 5px;
+  border-radius: 5px;
+  margin-left: -6px;
+}
+#space {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(100% - 48px);
+}
+#screen {
+  position: relative;
+  box-shadow:
+    0 12px 40px #0008,
+    0 0 0 1px #ffffff1f;
+  background: black;
+  overflow: hidden;
+  border-radius: 6px;
+  touch-action: none;
+  cursor: crosshair;
+  user-select: none;
+}
+#screen:focus {
+  outline: none;
+}
+#view {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#selection {
+  position: absolute;
+  border: 1px dashed #efffcbcc;
+  box-shadow: 0 0 0 1px #0002;
+  cursor: grab;
+  border-radius: 4px;
+}
+#screen:active,
+#selection:active {
+  cursor: grabbing;
+}
+.hint {
+  line-height: 1.5;
+  text-align: center;
+  padding: 12px 8px 9px;
+  min-height: 40px;
+}
+.warn {
+  color: #ffb075 !important;
+}
+#transport {
+  width: min(600px, calc(100% - 48px));
+  background: #1d1e22;
+  box-shadow: 0 5px 25px #0002;
+  border: 1px solid #33353a;
+  border-radius: 15px;
+  padding: 11px 15px 9px;
+  margin-bottom: 20px;
+  flex: none;
+}
+#transport button {
+  padding: 0 6px;
+  font-size: 12px;
+  height: 32px;
+}
+#transport .line {
+  gap: 8px;
+}
+#play {
+  height: 35px !important;
+  width: 35px;
+  background: var(--accent);
+  color: #17220c;
+  border-radius: 50%;
+  flex: none;
+}
+#play svg {
+  fill: currentColor;
+  stroke: none;
+}
+#speedPreview {
+  font-size: 12px;
+  height: 28px;
+  padding: 0 3px;
+  color: #d7d9dd;
+  background: #2a2c30;
+}
+#time {
+  gap: 7px;
+  margin-left: 4px;
+  font:
+    12px ui-monospace,
+    monospace;
+  white-space: nowrap;
+}
+#time span {
+  color: #979aa3;
+}
+#timeline {
+  position: relative;
+  height: 27px;
+  display: flex;
+  align-items: center;
+}
+#marks {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 2px;
+  display: flex;
+  height: 5px;
+  pointer-events: none;
+}
+#marks b {
+  position: absolute;
+  height: 100%;
+  background: #bdf26461;
+  border-radius: 2px;
+}
+#seek {
+  margin: 10px 0 0;
+}
+#preset {
+  font-size: 12px;
+  border-radius: 8px;
+  background: #242629;
+  padding: 10px 12px;
+  margin: 14px 0 4px;
+}
+#presetName {
+  color: #e9eaef;
+  font-weight: 600;
+}
+#presetTag {
+  color: var(--accent);
+  font-size: 11px;
+}
+.control {
+  display: grid;
+  grid-template-columns: 78px minmax(40px, 1fr) 70px;
+  gap: 12px;
+  margin-top: 15px;
+  color: #c3c5cb;
+  font-size: 13px;
+}
+#types .control {
+  grid-template-columns: 45px minmax(40px, 1fr) 70px;
+}
+.number {
+  background: #111215;
+  border-radius: 7px;
+  border: 1px solid #33353a;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--muted);
+  height: 31px;
+  padding: 0 8px;
+}
+.number input {
+  font-size: 13px;
+}
+.number:focus-within,
+.coords label:focus-within {
+  border-color: var(--accent);
+}
+input[type='range'] {
+  --fill: 0%;
+  appearance: none;
+  display: block;
+  background: linear-gradient(to right, var(--accent) var(--fill), #41434a var(--fill));
+  height: 4px;
+  border-radius: 4px;
+  min-width: 0;
+  width: 100%;
+  cursor: pointer;
+  margin: 12px 0;
+}
+input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  background: #f2f4f6;
+  border-radius: 50%;
+  width: 12px;
+  height: 12px;
+  box-shadow: 0 1px 4px #0007;
+  transition: transform 0.12s;
+}
+input[type='range']:hover::-webkit-slider-thumb {
+  transform: scale(1.17);
+}
+input[type='range']::-moz-range-thumb {
+  background: white;
+  width: 12px;
+  height: 12px;
+  border: 0;
+  border-radius: 50%;
+}
+#metric {
+  display: block;
+  margin-top: 13px;
+  line-height: 1.6;
+}
+#exportStatus {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 8;
+  width: max-content;
+  max-width: min(90vw, 580px);
+  overflow-wrap: anywhere;
+  border-radius: 11px;
+  background: #262a25;
+  border: 1px solid #657a4b;
+  color: #e1fdb9;
+  padding: 11px 18px;
+  box-shadow: 0 9px 30px #0006;
+  line-height: 1.6;
+  cursor: pointer;
+}
+#drop {
+  position: fixed;
+  inset: 14px;
+  z-index: 10;
+  pointer-events: none;
+  background: #101410e8;
+  border: 2px dashed var(--accent);
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--accent);
+  font-size: 20px;
+}
+@media (min-width: 981px) and (max-height: 885px) {
+  section {
+    padding: 14px 18px;
+  }
+  .control {
+    margin-top: 10px;
+  }
+  .field,
+  .coords {
+    margin-top: 10px;
+  }
+  #words {
+    height: 76px;
+    margin-top: 10px;
+  }
+  #picker {
+    margin: 10px 0 7px;
+    height: 58px;
+  }
+  #thumb {
+    height: 42px;
+    width: 37px;
+  }
+  #preset {
+    margin: 9px 0 0;
+  }
+  header {
+    height: 57px;
+  }
+  main {
+    height: calc(100dvh - 57px);
+  }
+  .canvasinfo {
+    height: 43px;
+  }
+  #transport {
+    margin-bottom: 14px;
+  }
+}
+@media (max-width: 1090px) {
+  section {
+    padding-left: 15px;
+    padding-right: 15px;
+  }
+  #transport {
+    width: calc(100% - 24px);
+    padding: 9px;
+  }
+  #transport .line {
+    gap: 4px;
+  }
+  .control {
+    gap: 8px;
+  }
+}
+@media (max-width: 980px) {
+  main {
+    height: auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  article {
+    grid-column: 1/3;
+    grid-row: 1;
+    height: clamp(445px, 75dvh, 850px);
+  }
+  aside {
+    overflow: visible;
+    border-top: 1px solid var(--edge);
+  }
+  header {
+    padding: 0 14px;
+    height: 55px;
+    gap: 6px;
+  }
+  .divider,
+  header > .last-folder,
+  .offline {
+    display: none;
+  }
+  #menu .last-folder {
+    display: block;
+  }
+  .logo {
+    font-size: 18px;
+  }
+  .logo svg {
+    width: 31px;
+    margin-right: 6px;
+  }
+  #transport {
+    margin-bottom: 12px;
+    width: min(540px, 94%);
+  }
+  .canvasinfo {
+    height: 38px;
+  }
+}
+@media (max-width: 640px) {
+  .logo span,
+  #save span {
+    display: none;
+  }
+  header {
+    padding: 0 9px;
+    gap: 5px;
+  }
+  header button {
+    font-size: 12px;
+    height: 34px;
+    padding: 0 8px;
+    gap: 4px;
+  }
+  .video i,
+  .pair > button:first-child i {
+    display: none;
+  }
+  .logo {
+    font-size: 16px;
+  }
+  .logo svg {
+    width: 26px;
+  }
+  .pair > #more {
+    padding: 0 3px;
+  }
+  main {
+    display: flex;
+    flex-direction: column;
+  }
+  article {
+    order: -1;
+  }
+  section {
+    padding: 17px 20px;
+  }
+  .canvasinfo {
+    padding: 0 15px;
+    gap: 10px;
+  }
+  .control {
+    gap: 14px;
+  }
+  #left {
+    border: 0;
+  }
+  #transport .line {
+    gap: 3px;
+  }
+  #time {
+    font-size: 11px;
+    gap: 3px;
+  }
+  #space {
+    width: 95%;
+  }
+  #transport button {
+    padding: 0 4px;
+  }
+  .hint {
+    min-height: 32px;
+    padding: 8px 2px;
+  }
+}
+@media (max-width: 375px) {
+  #alignFrame {
+    display: none;
+  }
+}
+
+@media (min-width: 981px) and (max-height: 750px) {
+  section {
+    padding: 10px 16px;
+  }
+  .field,
+  .coords,
+  .centers {
+    margin-top: 8px;
+  }
+}
+@media (max-width: 640px) {
+  header {
+    position: sticky;
+    top: 0;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="logo">
+        <svg viewBox="0 0 42 24" width="39" height="24">
+          <circle cx="3" cy="12" r="2.6" />
+          <circle cx="14" cy="12" r="5.2" />
+          <circle cx="32" cy="12" r="9.8" /></svg
+        >SkyDive <span>Studio</span>
+      </div>
+      <div class="divider"></div>
+      <span class="offline"><i data-icon="shield"></i>仅本机处理</span>
+      <div class="spacer"></div>
+      <span class="last-folder" hidden></span>
+      <button id="save" aria-label="保存工程" class="flat" title="保存包含原图与设置的工程">
+        <i data-icon="save"></i><span>保存工程</span>
+      </button>
+      <button data-export="mp4" class="video"><i data-icon="movie"></i>导出视频</button>
+      <div class="pair">
+        <button data-export="live"><i data-icon="live"></i>导出实况</button
+        ><button id="more" aria-label="更多导出选项" aria-expanded="false"><i data-icon="down"></i></button>
+        <div id="menu" hidden>
+          <div class="last-folder" hidden></div>
+          <button data-export="zip"><i data-icon="download"></i>实况 ZIP · JPG + MOV</button
+          ><button id="poster"><i data-icon="image"></i>静态封面 · PNG</button>
+        </div>
+      </div>
+    </header>
+    <main>
+      <aside id="left">
+        <section>
+          <div class="line">
+            <h2><i data-icon="image"></i>背景图片</h2>
+            <button class="text" id="example">还原示例</button>
+          </div>
+          <input
+            type="file"
+            id="file"
+            accept="image/png,image/jpeg,image/webp,image/avif,image/bmp,.skydive"
+            hidden
+          />
+          <button id="picker" title="选择图片或打开 .skydive 工程">
+            <canvas id="thumb" width="88" height="102"></canvas
+            ><span><b id="name"></b><small id="dimensions"></small></span><i data-icon="replace"></i>
+          </button>
+          <button id="import"><i data-icon="upload"></i>导入图片或工程</button>
+          <div class="line field">
+            <label for="ratio">画幅</label
+            ><select id="ratio">
+              <option value="auto">原图比例</option>
+              <option value="9:16">9 : 16　竖屏</option>
+              <option value="3:4">3 : 4　竖屏</option>
+              <option value="1:1">1 : 1　方形</option>
+              <option value="4:3">4 : 3　横屏</option>
+              <option value="16:9">16 : 9　横屏</option>
+            </select>
+          </div>
+          <div id="cropBox" hidden>
+            <label class="line" for="crop">裁切起点 <span id="cropVal"></span></label
+            ><input type="range" aria-label="裁切起点" id="crop" min="0" max="0" step="1" />
+          </div>
+        </section>
+        <section>
+          <div class="line">
+            <h2><i data-icon="type"></i>文字排版</h2>
+            <small id="lineCount"></small>
+          </div>
+          <textarea
+            id="words"
+            rows="3"
+            maxlength="2000"
+            placeholder="输入文字或 Emoji，回车换行"
+            spellcheck="false"
+            aria-label="流式文字"
+          ></textarea>
+          <div class="line note"><small>回车换行，保留空行</small><small id="actual"></small></div>
+          <div class="line field">
+            <div id="align" class="segment">
+              <button data-align="left" aria-label="左对齐"><i data-icon="left"></i></button>
+              <button data-align="center" aria-label="居中对齐"><i data-icon="center"></i></button>
+              <button data-align="right" aria-label="右对齐"><i data-icon="right"></i></button>
+            </div>
+            <label class="color" title="文字和引导点颜色"
+              ><input id="color" type="color" value="#ffffff" /><span id="hex">#FFFFFF</span></label
+            >
+          </div>
+          <div class="line field">
+            <label for="weight">字重</label
+            ><select id="weight">
+              <option value="400">常规</option>
+              <option value="550">中等</option>
+              <option value="680" selected>半粗体</option>
+              <option value="800">粗体</option>
+            </select>
+          </div>
+          <div id="types"></div>
+        </section>
+        <section>
+          <div class="line">
+            <h2><i data-icon="move"></i>位置</h2>
+            <button id="copy" class="text"><i data-icon="copy"></i>复制参数</button>
+          </div>
+          <div class="line coords">
+            <label>X<input type="number" id="x" aria-label="水平位置" /></label
+            ><label>Y<input type="number" id="y" aria-label="垂直位置" /></label>
+          </div>
+          <div class="centers">
+            <button id="cx"><i data-icon="cx"></i>水平居中</button
+            ><button id="cy"><i data-icon="cy"></i>垂直居中</button>
+          </div>
+          <textarea readonly hidden id="copied" aria-label="复制设置"></textarea>
+        </section>
+      </aside>
+      <article>
+        <div class="canvasinfo">
+          <span id="resolution"></span><span id="badge">60 FPS</span>
+          <div class="spacer"></div>
+          <button id="guide" class="text" aria-pressed="false"><i data-icon="box"></i>选框</button
+          ><button class="text" id="showCover"><i data-icon="image"></i>封面</button>
+        </div>
+        <div id="space">
+          <div id="screen" tabindex="0" role="group" aria-label="在画面中拖动文字，方向键微调">
+            <canvas id="view"></canvas>
+            <div id="selection" hidden></div>
+          </div>
+        </div>
+        <div class="hint" id="hint">拖动文字调整位置 · 方向键微调</div>
+        <div id="transport">
+          <div class="line">
+            <button class="flat" id="start" title="从头播放" aria-label="从头播放">
+              <i data-icon="reset"></i></button
+            ><button id="play" aria-label="播放"></button>
+            <div id="time"></div>
+            <div class="spacer"></div>
+            <button class="flat" id="alignFrame" title="检查白点和字形是否等高">对齐帧</button>
+            <button class="flat" id="loop" aria-pressed="false" aria-label="循环播放" title="循环播放">
+              <i data-icon="loop"></i>
+            </button>
+            <select id="speedPreview" aria-label="预览速度">
+              <option value="1">1×</option>
+              <option value=".5">0.5×</option>
+              <option value=".25">0.25×</option>
+            </select>
+          </div>
+          <div id="timeline">
+            <div id="marks"></div>
+            <input type="range" min="0" id="seek" step="1" aria-label="播放进度" />
+          </div>
+        </div>
+      </article>
+      <aside id="right">
+        <section>
+          <div class="line">
+            <h2><i data-icon="wave"></i>流式动效</h2>
+            <button class="text" id="reset"><i data-icon="reset"></i>恢复默认</button>
+          </div>
+          <div id="preset"><span id="presetName">SkyDive · V3</span><span id="presetTag"></span></div>
+          <div id="motion"></div>
+        </section>
+        <section>
+          <div class="line">
+            <h2><i data-icon="spark"></i>出字</h2>
+          </div>
+          <div id="ink"></div>
+        </section>
+        <section>
+          <div class="line">
+            <h2><i data-icon="disc"></i>引导点</h2>
+            <button class="text" id="equal">与字形等高</button>
+          </div>
+          <div id="ball"></div>
+          <small id="metric"></small>
+        </section>
+      </aside>
+    </main>
+    <div id="drop" hidden><i data-icon="upload"></i>松开以导入图片或工程</div>
+    <div id="exportStatus" role="status" hidden></div>
+    <script>
+      // A Edit V3 ink mask. Visible dot height is measured separately on each line.
+const V3 = Object.freeze({
+  lag: 53,
+  gap: 42,
+  soft: 92,
+  size: 68,
+  speed: 104,
+  turn: 235,
+  ease: 58,
+  cover: 81,
+  initialScale: 72,
+});
+function createFlow({ W, H, text, requestedSize, spacing, align, color, cfg, weight }) {
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  const timing = { start: 180 };
+  const lines = text
+    .split('\n')
+    .map((str, i) => ({ str, i }))
+    .filter((l) => l.str.trim());
+  if (!lines.length) throw Error('输入文字后即可预览。');
+  if (lines.length > 50 || text.length > 2000) throw Error('这段文字太长，请分成多张图。');
+  const clamp = (v) => Math.max(0, Math.min(1, v)),
+    smooth = (v) => ((v = clamp(v)), v * v * (3 - 2 * v));
+  const font = (size) =>
+    weight + ' ' + size + 'px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif';
+  const off = document.createElement('canvas');
+  off.width = W;
+  const g = off.getContext('2d');
+  const gr = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+
+  // Keep manual line breaks and blank-line spacing. Fit the entire block, never break a grapheme.
+  let size = requestedSize;
+  const lineCount = lines.at(-1).i + 1;
+  function fits(n) {
+    g.font = font(n);
+    return (
+      (lineCount - 1) * n * spacing + 1.4 * n < H - 4 &&
+      lines.every(
+        ({ str }) =>
+          g.measureText(str).width + n * (1.65 + cfg.size / 200 + Math.max(0, cfg.dot - 100) / 140) < W - 4,
+      )
+    );
+  }
+  if (!fits(size)) {
+    let lo = 3,
+      hi = size;
+    while (hi - lo > 1) {
+      const m = Math.floor((hi + lo) / 2);
+      if (fits(m)) lo = m;
+      else hi = m;
+    }
+    size = lo;
+    if (size < 4 || !fits(size)) throw Error('画面放不下这段文字，请缩短文案或调整分行。');
+  }
+  off.height = Math.max(80, 2 * Math.ceil(size * 1.5));
+  const midY = off.height / 2;
+  g.font = font(size);
+  const gap = size * spacing,
+    firstY = Math.ceil(size * 0.75),
+    anchorX = Math.ceil(size * 0.6);
+  const maxWidth = Math.max(...lines.map(({ str }) => g.measureText(str).width));
+  const factor = { left: 0, center: 0.5, right: 1 }[align];
+  const r = (size * cfg.size) / 200,
+    lag = cfg.lag / 1000,
+    soft = cfg.soft / 1000;
+  const cadence = 0.752 + cfg.turn / 1000;
+  const rows = lines.map(({ str, i: lineIndex }, i) => {
+    const w = g.measureText(str).width,
+      x = anchorX + Math.round((maxWidth - w) * factor),
+      y = firstY + lineIndex * gap;
+    const a0 = i * cadence,
+      turn = i + 1 < lines.length ? cfg.turn / 1000 : 0,
+      deadline = a0 + 0.752 + turn;
+    const p = cfg;
+    const maxSpan = Math.max(0.085, deadline - a0 - turn);
+    const span = maxSpan * (0.96 - (0.68 * (p.speed - 65)) / 165);
+    const t0 = a0,
+      t1 = t0 + span;
+    const L = Math.min(lag, 0.39 * (deadline - a0)),
+      S = Math.min(soft, 0.56 * (deadline - a0));
+    const end = x + w + r + 0.16 * size;
+    const walk = (u) => {
+      u = clamp(u);
+      return u + ((smooth(u) - u) * p.ease) / 100;
+    };
+    const pos = (t) => x + 0.18 * r + (end - x - 0.18 * r) * walk((t - t0) / span);
+    const dist = (p.gap / 100) * size;
+    const cuts = [0];
+    for (const { index, segment } of gr.segment(str)) {
+      cuts.push(Math.round(x + g.measureText(str.slice(0, index + segment.length)).width));
+    }
+    cuts[cuts.length - 1] = off.width;
+    const finish = Math.min(deadline + 0.007, t1 + L + S);
+    return { str, x, y, w, r, t0, t1, span, size, end, turn, pos, walk, L, S, dist, cuts, finish };
+  });
+  // Keep the original V3 timing and ink mask. Size the visible disc to the rendered ink.
+  for (const row of rows) {
+    const { sheet, top } = (row.ink = splitInk(row));
+    row.diameter = ((sheet.height - 2) * cfg.dot) / 100;
+    row.cy = Math.round(row.y) + top + sheet.height / 2 - midY;
+    if (row.diameter <= 0 || !row.ink.parts.length) throw Error('没有可见字形');
+  }
+  const last = rows.at(-1);
+  const exit = Math.min(last.t0 + 0.712, last.t1 + last.L * (1 - cfg.cover / 100) + 0.44);
+  const stillFrame = Math.ceil(60 * (timing.start / 1000 + Math.max(last.finish, exit + 0.115)));
+  // Shape the whole line once. In a kerned pair like Wo, both letters can
+  // occupy the same columns. Keep every connected stroke on a single sprite.
+  function splitInk(row) {
+    const { str, x, w, size, cuts } = row;
+    const canvas = document.createElement('canvas');
+    const W = (canvas.width = off.width),
+      H = (canvas.height = off.height);
+    const c = canvas.getContext('2d', { willReadFrequently: true });
+    c.font = font(size);
+    c.fillStyle = color;
+    c.fillText(str, x, midY + size * 0.32);
+    const pixels = c.getImageData(0, 0, W, H).data;
+    const seen = new Uint8Array(W * H),
+      queue = new Int32Array(W * H);
+    const cells = cuts.slice(1).map((end, i) => ({
+      a: Math.max(x, cuts[i]),
+      b: Math.min(x + w, end),
+      lo: W,
+      hi: 0,
+      ink: [],
+    }));
+    let top = H,
+      bottom = 0;
+    for (let start = 0; start < seen.length; start++) {
+      if (seen[start] || !pixels[start * 4 + 3]) continue;
+      let count = 1,
+        lo = W,
+        hi = 0;
+      seen[start] = 1;
+      queue[0] = start;
+      for (let j = 0; j < count; j++) {
+        const p = queue[j],
+          u = p % W,
+          v = (p / W) | 0;
+        lo = Math.min(lo, u);
+        hi = Math.max(hi, u + 1);
+        top = Math.min(top, v);
+        bottom = Math.max(bottom, v + 1);
+        for (let dy = -1; dy <= 1; dy++)
+          for (let dx = -1; dx <= 1; dx++) {
+            const q = p + dy * W + dx;
+            if (u + dx < 0 || u + dx >= W || seen[q] || !pixels[q * 4 + 3]) continue;
+            seen[q] = 1;
+            queue[count++] = q;
+          }
+      }
+      // Dots and accents follow their base. A ligature crossing the centers
+      // of adjacent cells scales as one, together with any detached marks.
+      const mid = (lo + hi) / 2;
+      let i = 0;
+      while (i + 1 < cells.length && cells[i].b <= mid) i++;
+      const cell = cells[i];
+      cell.lo = Math.min(cell.lo, lo);
+      cell.hi = Math.max(cell.hi, hi);
+      cell.ink.push(queue.slice(0, count));
+      for (let j = 1; j < cells.length; j++) {
+        const prev = cells[j - 1],
+          next = cells[j];
+        if (lo <= (prev.a + prev.b) / 2 && hi >= (next.a + next.b) / 2) next.join = true;
+      }
+    }
+    const groups = [];
+    for (const cell of cells) {
+      if (!cell.join) {
+        groups.push(cell);
+        continue;
+      }
+      const last = groups.at(-1);
+      last.b = cell.b;
+      last.lo = Math.min(last.lo, cell.lo);
+      last.hi = Math.max(last.hi, cell.hi);
+      last.ink.push(...cell.ink);
+    }
+    // Leave transparent padding so bilinear filtering can't borrow a neighbour.
+    const parts = groups.filter((cell) => cell.ink.length);
+    let width = 0;
+    for (const part of parts) {
+      part.sx = width;
+      part.lo--;
+      part.hi++;
+      width += part.hi - part.lo;
+    }
+    const sheet = document.createElement('canvas');
+    sheet.width = Math.max(1, width);
+    sheet.height = Math.max(1, bottom - top + 2);
+    top--;
+    const pen = sheet.getContext('2d'),
+      im = pen.createImageData(sheet.width, sheet.height);
+    for (const part of parts) {
+      for (const component of part.ink)
+        for (const p of component) {
+          const q = (((p / W) | 0) - top) * width + (p % W) - part.lo + part.sx;
+          im.data[4 * q] = pixels[4 * p];
+          im.data[4 * q + 1] = pixels[4 * p + 1];
+          im.data[4 * q + 2] = pixels[4 * p + 2];
+          im.data[4 * q + 3] = pixels[4 * p + 3];
+        }
+      delete part.ink;
+    }
+    pen.putImageData(im, 0, 0);
+    return { parts, sheet, top };
+  }
+  function growEdge(row, left, right) {
+    const { parts, sheet, top } = (row.ink ??= splitInk(row));
+    const initial = cfg.initialScale / 100,
+      h = sheet.height,
+      y = Math.round(row.y);
+    ctx.save();
+    ctx.globalAlpha *= g.globalAlpha;
+    g.globalAlpha = 1;
+    for (const { a, b, lo, hi, sx } of parts) {
+      if (lo >= right) continue;
+      const w = hi - lo;
+      if (hi <= left) {
+        ctx.drawImage(sheet, sx, 0, w, h, lo, y + top - midY, w, h);
+        continue;
+      }
+      // Apply the original screen-space feather before scaling this whole glyph.
+      g.clearRect(lo, top, w, h);
+      g.drawImage(sheet, sx, 0, w, h, lo, top, w, h);
+      // Keep color emoji intact while fading the ink.
+      g.globalCompositeOperation = 'destination-in';
+      g.fillRect(lo, top, w, h);
+      g.globalCompositeOperation = 'source-over';
+      const progress = smooth((right - a) / Math.max(0.01, right - left + b - a));
+      const scale = initial + (1 - initial) * progress,
+        center = (a + b) / 2;
+      ctx.drawImage(
+        off,
+        lo,
+        top,
+        w,
+        h,
+        center + (lo - center) * scale,
+        y + (top - midY) * scale,
+        w * scale,
+        h * scale,
+      );
+    }
+    ctx.restore();
+  }
+  function printRow(row, t, first) {
+    const { x, y, w, r, size, str, t0, t1, span, pos, S, L, dist, finish } = row;
+    if (t < t0) return;
+    const base = midY + size * 0.32;
+    g.globalAlpha = 1;
+    g.clearRect(0, 0, off.width, off.height);
+    g.font = font(size);
+    g.fillStyle = color;
+    g.textBaseline = 'alphabetic';
+    if (t >= finish) g.fillText(str, x, base);
+    else {
+      // Reveal the fixed, already typeset line in the wake of the leading disc.
+      const edge = (time) =>
+        pos(time) - r - dist + (dist + size * 0.2) * smooth((time - t0 - span * 0.78) / (0.22 * span));
+      const tail = Math.min(t1 + L + S, finish);
+      const time = t0 + ((t - t0) * (t1 + L + S - t0)) / (tail - t0);
+      // Blend the previous time-based mask into a spatial feather inside the disc.
+      // The trailing tangent must be opaque at full coverage, even on a fast sweep.
+      const mix = cfg.cover / 100,
+        center = pos(t);
+      const left = (1 - mix) * edge(time - L - S) + mix * (center - r);
+      const right = (1 - mix) * edge(time - L) + mix * (center + 0.55 * r);
+      if (mix && first) {
+        g.globalAlpha = 1 - mix * (1 - smooth((t - t0) / 0.098));
+      }
+      if (right < x - 4) return;
+      const grad = g.createLinearGradient(Math.min(left, right - 0.1), 0, right, 0);
+      grad.addColorStop(0, '#fff');
+      grad.addColorStop(0.32, '#ffffffc9');
+      grad.addColorStop(0.69, '#ffffff39');
+      grad.addColorStop(1, '#fff0');
+      g.fillStyle = grad;
+      return growEdge(row, left, right);
+    }
+    ctx.drawImage(off, 0, Math.round(y) - midY);
+  }
+  function draw(ms) {
+    const t = (ms - timing.start) / 1000;
+    ctx.clearRect(-leadX, -leadY, canvas.width, canvas.height);
+    if (t < 0) return;
+    let x, y, r;
+    ctx.save();
+    for (let i = 0; i < rows.length; i++) {
+      const row = rows[i];
+      if (t < row.t0) {
+        if (t < rows[i - 1].t1) break;
+        const prev = rows[i - 1],
+          u = smooth((t - row.t0 + prev.turn) / Math.max(0.001, prev.turn)),
+          v = 1 - u;
+        const to = row.pos(row.t0),
+          h = v ** 3 + 3 * v * v * u * 1.18 + 3 * v * u * u * 0.22;
+        x = to + (prev.end - to) * h;
+        y = prev.cy + (row.cy - prev.cy) * (1 - v ** 3);
+        r = (prev.diameter + (row.diameter - prev.diameter) * u) / 2;
+        break;
+      }
+      printRow(row, t, i === 0);
+      x = row.pos(t);
+      y = row.cy;
+      r = row.diameter / 2;
+    }
+    const alpha = smooth(t / 0.098),
+      out = smooth((t - exit) / 0.115);
+    if (out < 1) {
+      ctx.globalAlpha *= alpha * (1 - out);
+      if (alpha < 0.99) ctx.filter = 'blur(' + (1 - alpha) * 11 + 'px)';
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, 2 * Math.PI);
+      ctx.fillStyle = color;
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // At least three seconds. Allow a complete still after the last line.
+  const count = Math.max(180, stillFrame + 48),
+    still = count - 30;
+  const textBox = [Infinity, Infinity, 0, 0];
+  for (const row of rows) {
+    const ink = row.ink,
+      top = Math.round(row.y) + ink.top + 1 - midY;
+    textBox[0] = Math.min(textBox[0], ...ink.parts.map((p) => p.lo + 1));
+    textBox[1] = Math.min(textBox[1], top);
+    textBox[2] = Math.max(textBox[2], ...ink.parts.map((p) => p.hi - 1));
+    textBox[3] = Math.max(textBox[3], top + ink.sheet.height - 2);
+  }
+  const bounds = textBox.slice();
+  const expand = (x, y, r) => {
+    bounds[0] = Math.min(bounds[0], Math.floor(x - r));
+    bounds[1] = Math.min(bounds[1], Math.floor(y - r));
+    bounds[2] = Math.max(bounds[2], Math.ceil(x + r));
+    bounds[3] = Math.max(bounds[3], Math.ceil(y + r));
+  };
+  for (const [j, row] of rows.entries()) {
+    const r = row.diameter / 2;
+    expand(row.pos(row.t0), row.cy, r);
+    expand(row.end, row.cy, r);
+    if (j) {
+      const prev = rows[j - 1],
+        to = row.pos(row.t0);
+      for (let k = 0; k <= 50; k++) {
+        const u = k / 50,
+          v = 1 - u,
+          h = v ** 3 + 3 * v * v * u * 1.18 + 3 * v * u * u * 0.22;
+        expand(
+          to + (prev.end - to) * h,
+          prev.cy + (row.cy - prev.cy) * (1 - v ** 3),
+          (prev.diameter + (row.diameter - prev.diameter) * u) / 2,
+        );
+      }
+    }
+  }
+  // The local text canvas can be extended to leave room for the arc and entrance blur.
+  const pad = 40;
+
+  const leadX = pad - Math.min(0, bounds[0]),
+    leadY = pad - Math.min(0, bounds[1]);
+  canvas.width = Math.ceil(bounds[2] + leadX + pad);
+  canvas.height = Math.ceil(bounds[3] + leadY + pad);
+  ctx.translate(leadX, leadY);
+  let lastFrame = -1;
+  function paint(g, frame, x, y) {
+    const n = Math.max(0, Math.min(frame, stillFrame));
+    if (lastFrame !== n) {
+      draw((1000 * n) / 60);
+      lastFrame = n;
+    }
+    g.drawImage(canvas, x - anchorX - leadX, y - firstY - leadY);
+  }
+  return {
+    size,
+    anchorX,
+    firstY,
+    rows,
+    textBox,
+    bounds,
+    paint,
+    count,
+    still,
+    stillFrame,
+    compare: Math.round(60 * (timing.start / 1000 + last.t1 + 0.052)),
+  };
+}
+
+;
+// A local, deterministic sample. No customer images are bundled with the editor.
+function landscape() {
+  const c = document.createElement('canvas'),
+    w = (c.width = 1080),
+    h = (c.height = 1920),
+    g = c.getContext('2d');
+  let seed = 245358;
+  const rand = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+  const grad = (y, z, stops) => {
+    let q = g.createLinearGradient(0, y, 0, z);
+    for (const [at, color] of stops) q.addColorStop(at, color);
+    return q;
+  };
+  function glow(x, y, r, col) {
+    let q = g.createRadialGradient(x, y, 1, x, y, r);
+    q.addColorStop(0, col);
+    q.addColorStop(1, col.slice(0, 7) + '00');
+    g.fillStyle = q;
+    g.fillRect(x - r, y - r, 2 * r, 2 * r);
+  }
+  const horizon = 1320,
+    sun = 736;
+  g.fillStyle = grad(0, horizon, [
+    [0, '#09162f'],
+    [0.27, '#25468a'],
+    [0.52, '#6d83bc'],
+    [0.69, '#d99aa9'],
+    [0.8, '#ffb581'],
+    [1, '#ffe9b2'],
+  ]);
+  g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 360; i++) {
+    g.globalAlpha = 0.13 + rand() * 0.8;
+    g.fillStyle = '#fff5e6';
+    g.beginPath();
+    g.arc(rand() * w, Math.pow(rand(), 1.35) * 680, 0.45 + rand() ** 4 * 1.85, 0, 7);
+    g.fill();
+  }
+  g.globalAlpha = 1;
+  for (const [x, y, s] of [
+    [833, 260, 1],
+    [216, 145, 0.5],
+    [920, 536, 0.6],
+  ]) {
+    glow(x, y, 27 * s, '#a6d5ff70');
+    g.fillStyle = '#fff';
+    g.beginPath();
+    for (let j = 0; j < 8; j++) {
+      const a = (j * Math.PI) / 4,
+        r = (j % 2 ? 2 : 13) * s;
+      g.lineTo(x + Math.sin(a) * r, y + Math.cos(a) * r);
+    }
+    g.fill();
+  }
+  glow(sun, 953, 415, '#ffa252aa');
+  glow(sun, 953, 195, '#ffcd79bb');
+  g.fillStyle = '#fff6cf';
+  g.beginPath();
+  g.arc(sun, 956, 94, 0, Math.PI * 2);
+  g.fill();
+  for (let i = 0; i < 32; i++) {
+    const x = rand() * 1450 - 200,
+      y = 633 + rand() * 422,
+      l = 40 + rand() * 480;
+    for (let j = 0; j < 34; j++) {
+      g.fillStyle = 'rgba(255,202,189,' + (0.008 + rand() * 0.036) + ')';
+      g.beginPath();
+      const dx = (rand() - 0.5) * l;
+      g.ellipse(
+        x + dx,
+        y - dx * 0.053 + rand() ** 2 * 19,
+        l * (0.05 + rand() * 0.29),
+        rand() * 3.5,
+        -0.05,
+        0,
+        7,
+      );
+      g.fill();
+    }
+  }
+  const ridge = (points, jitter, fill, trees = 0) => {
+    const heights = [];
+    function split(x, y, u, v, a) {
+      if (u - x <= 1) {
+        heights[x] = y;
+        return;
+      }
+      const z = (x + u) >> 1,
+        m = (y + v) / 2 + a * (rand() - 0.5);
+      split(x, y, z, m, a * 0.624);
+      split(z, m, u, v, a * 0.624);
+    }
+    for (let i = 1; i < points.length; i++) split(...points[i - 1], ...points[i], jitter);
+    g.fillStyle = fill;
+    g.beginPath();
+    g.moveTo(0, h);
+    for (let i = 0; i < w; i++) {
+      const y = heights[i];
+      g.lineTo(i, y);
+      if (trees && rand() < 0.37) {
+        const z = rand() * trees;
+        g.lineTo(i + 1, y - z * 0.64);
+        g.lineTo(i + 2, y - z);
+        g.lineTo(i + 4, y);
+      }
+    }
+    g.lineTo(w, h);
+    g.closePath();
+    g.fill();
+  };
+  ridge(
+    [
+      [0, 1048],
+      [165, 938],
+      [300, 1010],
+      [424, 984],
+      [620, 1090],
+      [770, 1040],
+      [927, 1070],
+      [1080, 893],
+    ],
+    40,
+    '#ae7790',
+  );
+  ridge(
+    [
+      [0, 1080],
+      [215, 1050],
+      [478, 1147],
+      [609, 1115],
+      [688, 1166],
+      [867, 1068],
+      [1080, 1018],
+    ],
+    44,
+    '#835f83',
+  );
+  ridge(
+    [
+      [0, 937],
+      [205, 1085],
+      [330, 1110],
+      [565, 1220],
+      [745, 1255],
+      [905, 1207],
+      [1080, 1159],
+    ],
+    35,
+    '#524d78',
+    7,
+  );
+  ridge(
+    [
+      [0, 1320],
+      [368, 1297],
+      [572, 1254],
+      [722, 1218],
+      [889, 1135],
+      [1080, 1098],
+    ],
+    27,
+    '#383e68',
+    10,
+  );
+  ridge(
+    [
+      [0, 1070],
+      [170, 1169],
+      [430, 1251],
+      [584, 1315],
+      [1080, 1323],
+    ],
+    25,
+    '#222e55',
+    19,
+  );
+  g.fillStyle = grad(horizon, h, [
+    [0, '#ffbc95'],
+    [0.17, '#a88098'],
+    [0.52, '#535680'],
+    [1, '#101c39'],
+  ]);
+  g.fillRect(0, horizon, w, h - horizon);
+  for (let i = 0; i < 6500; i++) {
+    const y = rand(),
+      a = rand(),
+      x = rand() * w;
+    const light = Math.abs(x - sun) < (rand() ** 2 * 155 + 32) * (y + 0.42);
+    g.fillStyle = light
+      ? 'rgba(255,224,160,' + rand() * 0.72 * (1 - y) + ')'
+      : rand() > 0.55
+        ? '#fbbfa226'
+        : '#1424492b';
+    g.fillRect(x, horizon + y * (h - horizon), a * a * 70 + 3, 0.5 + rand() * 2.9);
+  }
+  for (const [x, y, s] of [
+    [510, 795, 1],
+    [584, 762, 0.72],
+    [455, 821, 0.5],
+  ]) {
+    g.save();
+    g.translate(x, y);
+    g.scale(s, s);
+    g.fillStyle = '#242345';
+    g.beginPath();
+    g.moveTo(-27, -7);
+    g.quadraticCurveTo(-9, -10, 0, 1);
+    g.quadraticCurveTo(8, -10, 24, -13);
+    g.quadraticCurveTo(9, -5, 1, 7);
+    g.quadraticCurveTo(-11, -5, -27, -7);
+    g.fill();
+    g.restore();
+  }
+  g.save();
+  g.beginPath();
+  g.rect(0, 0, w, 1360);
+  g.clip();
+  ridge(
+    [
+      [0, 1139],
+      [164, 1277],
+      [383, 1339],
+      [461, 1359],
+      [1080, 1373],
+    ],
+    15,
+    '#122544',
+    32,
+  );
+  g.restore();
+  g.fillStyle = grad(1350, h, [
+    [0, '#1a244500'],
+    [1, '#08132b94'],
+  ]);
+  g.fillRect(0, 1350, w, 570);
+  ridge(
+    [
+      [0, 1774],
+      [311, 1680],
+      [597, 1602],
+      [787, 1542],
+      [1080, 1399],
+    ],
+    39,
+    '#0c1c34',
+    43,
+  );
+  ridge(
+    [
+      [0, 1466],
+      [181, 1576],
+      [356, 1717],
+      [680, 1815],
+      [1080, 1849],
+    ],
+    40,
+    '#071326',
+    85,
+  );
+  const im = g.getImageData(0, 0, w, h),
+    p = im.data;
+  for (let i = 0; i < p.length; i += 4) {
+    const noise = (rand() + rand() - 1) * 10;
+    for (let k = 0; k < 3; k++) p[i + k] += noise;
+  }
+  g.putImageData(im, 0, 0);
+  return c;
+}
+
+;
+'use strict';
+const $ = (id) => document.getElementById(id);
+const icons = {
+  shield: 'M12 2l8 3v6c0 5-4 9-8 11-4-2-8-6-8-11V5z M8 12l3 3 5-6',
+  save: 'M5 3h11l5 5v13H3V3z M7 3v6h9V3 M7 21v-8h10v8',
+  movie: 'M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2z M10 9l5 3-5 3z',
+  live: 'M12 2a10 10 0 1 0 .01 0 M12 6a6 6 0 1 0 .01 0 M12 10a2 2 0 1 0 .01 0',
+  down: 'M5 9l7 7 7-7',
+  download: 'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
+  upload: 'M12 16V3M7 8l5-5 5 5M4 15v5h16v-5',
+  image: 'M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2z M3 17l5-5 4 4 4-6 5 6 M8 7a1.3 1.3 0 1 0 .01 0',
+  replace: 'M4 7h16l-4-4M20 17H4l4 4',
+  type: 'M4 8V4h16v4M12 5v15m-4 0h8',
+  left: 'M4 5h16M4 10h10M4 15h16M4 20h10',
+  center: 'M4 5h16M7 10h10M4 15h16M7 20h10',
+  right: 'M4 5h16M10 10h10M4 15h16M10 20h10',
+  move: 'M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3',
+  copy: 'M8 8h13v13H8zM15 5V3H3v12h2',
+  cx: 'M12 2v20M3 6h18v4H3zM6 14h12v4H6z',
+  cy: 'M2 12h20M6 3h4v18H6zM14 6h4v12h-4z',
+  box: 'M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5',
+  reset: 'M3 4v6h6M3 10a9 9 0 1 1 2 8',
+  loop: 'M3 11V9a4 4 0 0 1 4-4h13l-3-3m3 3-3 3M21 13v2a4 4 0 0 1-4 4H4l3 3m-3-3 3-3',
+  wave: 'M3 10v4M8 5v14M13 2v20M18 7v10M22 10v4',
+  spark: 'M10 3l2 7 6 2-6 2-2 7-2-7-6-2 6-2zM19 2v6m-3-3h6',
+  disc: 'M12 3a9 9 0 1 0 .01 0M12 9a3 3 0 1 0 .01 0',
+  play: 'M6 3L21 12L6 21Z',
+  pause: 'M5 3h5v18H5zM14 3h5v18h-5z',
+};
+const icon = (id) => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + icons[id] + '"/></svg>';
+document.querySelectorAll('[data-icon]').forEach((i) => (i.innerHTML = icon(i.dataset.icon)));
+const limit = (n, a, b) => Math.min(b, Math.max(a, n));
+const fill = (el) =>
+  el.style.setProperty('--fill', (100 * (+el.value - el.min)) / Math.max(0.001, el.max - el.min) + '%');
+const settings = { ...V3, dot: 100 };
+const controls = {},
+  state = { fontSize: 100, spacing: 140, align: 'left', ...settings };
+const screenEl = $('screen'),
+  view = $('view'),
+  ctx = view.getContext('2d', { alpha: false }),
+  seek = $('seek');
+let source = '',
+  image,
+  background,
+  flow,
+  W,
+  H,
+  x,
+  y,
+  cropX = 0,
+  cropY = 0,
+  scale = 1,
+  rev = 0,
+  sample;
+let frame = 0,
+  playing = false,
+  raf,
+  prev,
+  clock = 0,
+  drag,
+  showGuide = false,
+  loop = false,
+  dirty = false,
+  working = false;
+let refreshTimer,
+  textReplayTimer,
+  composing = false,
+  toastTimer,
+  loadToken = 0;
+function toast(message, ms = 3600) {
+  if (working) return;
+  clearTimeout(toastTimer);
+  $('exportStatus').hidden = false;
+  $('exportStatus').textContent = message;
+  if (ms) toastTimer = setTimeout(() => ($('exportStatus').hidden = true), ms);
+}
+$('exportStatus').onclick = () => {
+  if (!working) $('exportStatus').hidden = true;
+};
+function busy(v) {
+  working = v;
+  clearTimeout(toastTimer);
+  $('exportStatus').hidden = false;
+  if (!v) toastTimer = setTimeout(() => ($('exportStatus').hidden = true), 6500);
+}
+function hint(s, warning = false) {
+  $('hint').textContent = s;
+  $('hint').classList.toggle('warn', warning);
+}
+const params = [
+  ['types', 'fontSize', '字号', 6, 320, 'px'],
+  ['types', 'spacing', '行距', 100, 260, '%'],
+  ['motion', 'speed', '扫过速度', 65, 230, '%'],
+  ['motion', 'ease', '加减速', 0, 100, '%'],
+  ['motion', 'turn', '换行时间', 80, 480, 'ms'],
+  ['ink', 'lag', '出字延迟', 0, 250, 'ms'],
+  ['ink', 'gap', '点字间距', 0, 180, '%'],
+  ['ink', 'soft', '显现时长', 0, 360, 'ms'],
+  ['ink', 'initialScale', '起始字号', 10, 100, '%'],
+  ['ball', 'dot', '可见直径', 35, 165, '%'],
+  ['ball', 'size', '蒙版直径', 25, 115, '%'],
+  ['ball', 'cover', '圆点覆盖', 0, 100, '%'],
+];
+const help = {
+  dot: '相对于每行实际字形高度，100% 等高',
+  size: '控制白点下的文字显现范围，不改变可见圆点大小',
+  cover: '100% 时由圆点位置完全控制显现边缘',
+  turn: '多行时，圆点沿弧线到达下一行所用的时间',
+  gap: '蒙版与文字之间的间距，相对字号计算',
+  spacing: '相邻行的基线距离，相对字号计算',
+  initialScale: '每个字刚出现时相对于完整字号的比例',
+};
+function sync(name) {
+  const [r, n] = controls[name];
+  r.value = n.value = state[name];
+  fill(r);
+}
+for (const [section, key, title, min, max, unit] of params) {
+  const row = document.createElement('div');
+  row.className = 'control';
+  row.title = help[key] || title;
+  row.innerHTML =
+    '<label for="' +
+    key +
+    '">' +
+    title +
+    '</label><input id="' +
+    key +
+    '" type="range" min="' +
+    min +
+    '" max="' +
+    max +
+    '"><div class="number"><input aria-label="' +
+    title +
+    '数值" type="number" min="' +
+    min +
+    '" max="' +
+    max +
+    '"><span>' +
+    unit +
+    '</span></div>';
+  $(section).appendChild(row);
+  const [r, n] = (controls[key] = row.querySelectorAll('input'));
+  const change = (el) => {
+    if (el.value !== '') state[key] = limit(Math.round(+el.value), +r.min, +r.max);
+    sync(key);
+    schedule(section !== 'types');
+  };
+  r.oninput = () => change(r);
+  n.onchange = () => change(n);
+  n.onkeydown = (e) => {
+    if (e.key === 'Enter') n.blur();
+  };
+  r.ondblclick = () => {
+    if (key in settings) {
+      state[key] = settings[key];
+      sync(key);
+      schedule(true);
+    }
+  };
+  sync(key);
+}
+function syncUI() {
+  for (const k in controls) sync(k);
+  $('hex').textContent = $('color').value.toUpperCase();
+  document
+    .querySelectorAll('[data-align]')
+    .forEach((b) => b.setAttribute('aria-pressed', b.dataset.align === state.align));
+}
+// Restrict encoding to a 4K pixel budget and use even video dimensions.
+function renderBackground(reset = false, customCrop) {
+  const iw = image.width,
+    ih = image.height;
+  let w = iw,
+    h = ih;
+  if ($('ratio').value !== 'auto') {
+    const [a, b] = $('ratio').value.split(':').map(Number);
+    const m = Math.floor(Math.min(iw / a, ih / b));
+    w = a * m;
+    h = b * m;
+  }
+  const max = Math.max(iw - w, ih - h),
+    crop = $('crop');
+  crop.max = max;
+  crop.value = customCrop ?? Math.floor(max / 2);
+  fill(crop);
+  $('cropBox').hidden = !max;
+  scale = Math.min(1, 3840 / Math.max(w, h), Math.sqrt(8294400 / (w * h)));
+  if ($('ratio').value !== 'auto') {
+    const [a, b] = $('ratio').value.split(':').map(Number);
+    const m = Math.floor((w * scale) / a / 2) * 2;
+    W = a * m;
+    H = b * m;
+  } else {
+    W = 2 * Math.floor((w * scale) / 2);
+    H = 2 * Math.floor((h * scale) / 2);
+  }
+  if (W < 8 || H < 8) throw Error('图片过窄，请换一张图片。');
+  cropX = iw - w >= ih - h ? +crop.value : Math.floor((iw - w) / 2);
+  cropY = ih - h > iw - w ? +crop.value : Math.floor((ih - h) / 2);
+  $('cropVal').textContent = (iw - w >= ih - h ? '左侧 ' : '顶部 ') + crop.value + ' px';
+  background = document.createElement('canvas');
+  background.width = W;
+  background.height = H;
+  const g = background.getContext('2d', { alpha: false });
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(image, cropX, cropY, w, h, 0, 0, W, H);
+  $('resolution').textContent = W + ' × ' + H + (scale < 1 ? ' · 已缩放' : '');
+  $('dimensions').textContent = iw + ' × ' + ih;
+  $('name').textContent = source;
+  $('name').title = source;
+  const thumb = $('thumb').getContext('2d', { alpha: false }),
+    r = Math.max(88 / iw, 102 / ih);
+  thumb.drawImage(image, (88 - r * iw) / 2, (102 - r * ih) / 2, iw * r, ih * r);
+  const maxFont = Math.min(600, Math.max(10, Math.floor(Math.min(W, H) * 0.45)));
+  for (const el of controls.fontSize) el.max = maxFont;
+  if (reset) {
+    state.fontSize = Math.max(8, Math.round(Math.min(W, H) * 0.078));
+    x = Math.round(W * 0.1);
+    y = Math.round(H * 0.23);
+  }
+  state.fontSize = Math.min(maxFont, state.fontSize);
+  syncUI();
+  fit();
+  rev++;
+}
+function fit() {
+  if (!W || !H) return;
+  const space = $('space'),
+    r = Math.min(space.clientWidth / W, space.clientHeight / H);
+  if (!r) return;
+  screenEl.style.width = Math.round(W * r) + 'px';
+  screenEl.style.height = Math.round(H * r) + 'px';
+  const dpr = Math.min(3, window.devicePixelRatio || 1);
+  view.width = Math.min(W, Math.round(W * r * dpr));
+  view.height = Math.min(H, Math.round(H * r * dpr));
+  ctx.setTransform(view.width / W, 0, 0, view.height / H, 0, 0);
+  ctx.imageSmoothingQuality = 'high';
+  render();
+}
+function relative(box) {
+  return box.map((n, i) => n + (i % 2 ? y - flow.firstY : x - flow.anchorX));
+}
+function place(px, py) {
+  if (!flow) return;
+  const [l, t, r, b] = flow.bounds;
+  x = limit(Math.round(px), flow.anchorX - l + 1, W - r + flow.anchorX - 1);
+  y = limit(Math.round(py), flow.firstY - t + 1, H - b + flow.firstY - 1);
+  $('x').value = x;
+  $('y').value = y;
+  render();
+}
+function render() {
+  if (!background) return;
+  ctx.drawImage(background, 0, 0);
+  const box = $('selection');
+  box.hidden = !flow || playing || (!showGuide && !drag);
+  if (!flow) return;
+  flow.paint(ctx, frame, x, y);
+  if (!box.hidden) {
+    const [l, t, r, b] = relative(flow.textBox),
+      p = (W * 6) / Math.max(1, screenEl.clientWidth);
+    Object.assign(box.style, {
+      left: ((l - p) / W) * 100 + '%',
+      top: ((t - p) / H) * 100 + '%',
+      width: ((r - l + 2 * p) / W) * 100 + '%',
+      height: ((b - t + 2 * p) / H) * 100 + '%',
+    });
+  }
+  seek.value = frame;
+  fill(seek);
+  $('time').innerHTML = (frame / 60).toFixed(2) + '<span>/ ' + (flow.count / 60).toFixed(2) + ' s</span>';
+}
+function transportIcon() {
+  $('play').innerHTML = '<i>' + icon(playing ? 'pause' : 'play') + '</i>';
+  $('play').setAttribute('aria-label', playing ? '暂停' : '播放');
+}
+function pause(at = frame) {
+  clearTimeout(textReplayTimer);
+  cancelAnimationFrame(raf);
+  playing = false;
+  frame = flow ? limit(at, 0, flow.count - 1) : 0;
+  transportIcon();
+  render();
+}
+function play(start = 0) {
+  clearTimeout(textReplayTimer);
+  if (dirty) {
+    rebuild(false);
+    start = 0;
+  }
+  if (!flow) return;
+  cancelAnimationFrame(raf);
+  playing = true;
+  clock = start;
+  prev = performance.now();
+  transportIcon();
+  function tick(now) {
+    clock += Math.max(0, now - prev) * 0.06 * Number($('speedPreview').value);
+    prev = now;
+    if (clock >= flow.count) {
+      if (!loop) {
+        pause(flow.count - 1);
+        return;
+      }
+      clock %= flow.count;
+    }
+    frame = Math.floor(clock);
+    render();
+    raf = requestAnimationFrame(tick);
+  }
+  raf = requestAnimationFrame(tick);
+}
+function toggle() {
+  if (dirty) {
+    rebuild(true);
+    return;
+  }
+  if (playing) pause();
+  else if (flow) play(frame >= flow.stillFrame || frame === flow.compare ? 0 : frame);
+}
+function schedule(replay) {
+  clearTimeout(textReplayTimer);
+  clearTimeout(refreshTimer);
+  dirty = true;
+  refreshTimer = setTimeout(() => rebuild(replay), replay ? 75 : 28);
+}
+function rebuild(replay = false) {
+  clearTimeout(textReplayTimer);
+  clearTimeout(refreshTimer);
+  dirty = false;
+  cancelAnimationFrame(raf);
+  playing = false;
+  transportIcon();
+  rev++;
+  const text = $('words').value;
+  $('lineCount').textContent = text ? text.split('\n').length + ' 行' : '0 行';
+  $('presetTag').textContent = Object.keys(settings).every((k) => state[k] === settings[k]) ? '默认' : '已调整';
+  $('copied').hidden = true;
+  try {
+    flow = createFlow({
+      W,
+      H,
+      text,
+      requestedSize: state.fontSize,
+      spacing: state.spacing / 100,
+      align: state.align,
+      color: $('color').value,
+      weight: $('weight').value,
+      cfg: { ...state },
+    });
+    if (flow.bounds[2] - flow.bounds[0] > W - 2 || flow.bounds[3] - flow.bounds[1] > H - 2)
+      throw Error('圆点会超出画面，请减小字号或直径。');
+    $('actual').textContent = flow.size < state.fontSize ? '已适配至 ' + flow.size + ' px' : '';
+    $('metric').textContent =
+      '实际直径 ' +
+      flow.rows
+        .slice(0, 4)
+        .map((r) => +r.diameter.toFixed(1))
+        .join(' / ') +
+      (flow.rows.length > 4 ? ' …' : '') +
+      ' px';
+    seek.max = flow.count - 1;
+    $('marks').replaceChildren(
+      ...flow.rows.map((r) => {
+        const m = document.createElement('b');
+        m.style.left = (100 * (0.18 + r.t0) * 60) / flow.count + '%';
+        m.style.width = (100 * r.span * 60) / flow.count + '%';
+        return m;
+      }),
+    );
+    frame = flow.still;
+    place(x, y);
+    hint(flow.size < state.fontSize ? '按画幅缩小字号，保留手动分行' : '拖动文字调整位置 · 方向键微调');
+    if (replay) play();
+  } catch (err) {
+    flow = null;
+    frame = 0;
+    $('time').textContent = '—';
+    $('marks').replaceChildren();
+    $('metric').textContent = '';
+    $('actual').textContent = '';
+    hint(err.message, true);
+    render();
+  }
+}
+function point(e) {
+  const r = screenEl.getBoundingClientRect();
+  return [((e.clientX - r.left) * W) / r.width, ((e.clientY - r.top) * H) / r.height];
+}
+screenEl.onpointerdown = (e) => {
+  if (dirty) rebuild();
+  if (!e.isPrimary || e.button !== 0 || !flow) return;
+  clearTimeout(textReplayTimer);
+  e.preventDefault();
+  screenEl.focus({ preventScroll: true });
+  screenEl.setPointerCapture(e.pointerId);
+  const [a, b] = point(e),
+    [l, t, r, h] = relative(flow.textBox),
+    slop = (W * 12) / screenEl.clientWidth;
+  if (playing || frame < flow.compare) pause(flow.still);
+  if (a < l - slop || a > r + slop || b < t - slop || b > h + slop)
+    place(x + a - (l + r) / 2, y + b - (t + h) / 2);
+  drag = { a, b, x, y };
+  render();
+};
+screenEl.onpointermove = (e) => {
+  if (drag && e.isPrimary) {
+    const [a, b] = point(e);
+    place(drag.x + a - drag.a, drag.y + b - drag.b);
+  }
+};
+screenEl.onlostpointercapture = screenEl.onpointercancel = () => {
+  drag = null;
+  render();
+};
+function move(px, py) {
+  if (dirty) rebuild();
+  if (flow) {
+    pause(flow.still);
+    place(px, py);
+  }
+}
+$('cx').onclick = () => {
+  if (flow) {
+    const [l, , r] = relative(flow.textBox);
+    move(x + (W - l - r) / 2, y);
+  }
+};
+$('cy').onclick = () => {
+  if (flow) {
+    const [, t, , b] = relative(flow.textBox);
+    move(x, y + (H - t - b) / 2);
+  }
+};
+for (const k of ['x', 'y']) {
+  $(k).onchange = () => move(+$('x').value, +$('y').value);
+  $(k).onkeydown = (e) => {
+    if (e.key === 'Enter') $(k).blur();
+  };
+}
+$('guide').onclick = () => {
+  $('guide').setAttribute('aria-pressed', (showGuide = !showGuide));
+  render();
+};
+$('loop').onclick = () => {
+  $('loop').setAttribute('aria-pressed', (loop = !loop));
+};
+$('alignFrame').onclick = () => {
+  if (flow) pause(flow.compare);
+};
+$('showCover').onclick = () => {
+  if (flow) pause(flow.still);
+};
+$('play').onclick = toggle;
+$('start').onclick = () => play();
+seek.oninput = () => pause(+seek.value);
+$('reset').onclick = () => {
+  Object.assign(state, settings);
+  syncUI();
+  rebuild(true);
+};
+$('equal').onclick = () => {
+  state.dot = 100;
+  sync('dot');
+  rebuild();
+  if (flow) pause(flow.compare);
+};
+$('color').oninput = () => {
+  $('hex').textContent = $('color').value.toUpperCase();
+  schedule(false);
+};
+$('weight').onchange = () => rebuild();
+// Show the full layout while typing, then run one sweep after the last committed edit.
+// IMEs can emit both compositionend and input for the same text.
+function textEdited() {
+  clearTimeout(refreshTimer);
+  clearTimeout(textReplayTimer);
+  dirty = true;
+  refreshTimer = setTimeout(() => {
+    rebuild();
+    if (flow) textReplayTimer = setTimeout(() => play(0), 300);
+  }, 28);
+}
+$('words').addEventListener('compositionstart', () => {
+  composing = true;
+  clearTimeout(refreshTimer);
+  clearTimeout(textReplayTimer);
+  if (playing) pause(flow.still);
+});
+$('words').oninput = (e) => {
+  if (!composing && !e.isComposing) textEdited();
+};
+$('words').addEventListener('compositionend', () => {
+  composing = false;
+  textEdited();
+});
+$('ratio').onchange = () => {
+  const u = x / W,
+    v = y / H,
+    n = state.fontSize / Math.min(W, H);
+  try {
+    renderBackground();
+    x = u * W;
+    y = v * H;
+    state.fontSize = Math.max(6, Math.min(+controls.fontSize[0].max, Math.round(n * Math.min(W, H))));
+    sync('fontSize');
+    rebuild();
+  } catch (e) {
+    toast(e.message);
+  }
+};
+$('crop').oninput = () => {
+  renderBackground(false, +$('crop').value);
+  render();
+};
+for (const b of document.querySelectorAll('[data-align]'))
+  b.onclick = () => {
+    state.align = b.dataset.align;
+    syncUI();
+    rebuild();
+  };
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') hideMenu();
+  if (e.metaKey || e.altKey || e.ctrlKey || e.target.matches('input,select,textarea')) return;
+  if (e.code === 'Space' && !e.target.matches('button')) {
+    e.preventDefault();
+    toggle();
+    return;
+  }
+  const v = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+  if (v) {
+    e.preventDefault();
+    const n = e.shiftKey ? 10 : 1;
+    move(x + v[0] * n, y + v[1] * n);
+  }
+});
+function config() {
+  return {
+    version: 1,
+    source,
+    W,
+    H,
+    ratio: $('ratio').value,
+    crop: +$('crop').value,
+    text: $('words').value,
+    x,
+    y,
+    weight: $('weight').value,
+    color: $('color').value,
+    ...state,
+  };
+}
+// The board can change during an export. Retain this rendering and exact position.
+function snapshot() {
+  if (dirty) rebuild();
+  if (!flow) {
+    toast('请先输入能放入画面的文字。');
+    return null;
+  }
+  return { source, W, H, x, y, flow, background, key: [rev, x, y].join('/') };
+}
+const studio = { snapshot, busy };
+$('copy').onclick = async () => {
+  if (dirty) rebuild();
+  const s = JSON.stringify(config()),
+    field = $('copied');
+  field.value = s;
+  try {
+    await navigator.clipboard.writeText(s);
+    toast('已复制文字、位置和动效参数。');
+  } catch {
+    field.hidden = false;
+    field.select();
+    if (document.execCommand('copy')) {
+      field.hidden = true;
+      toast('已复制参数。');
+    }
+  }
+};
+function saveFile(filename, blob) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+function hideMenu() {
+  $('menu').hidden = true;
+  $('more').setAttribute('aria-expanded', 'false');
+}
+$('more').onclick = () => {
+  $('menu').hidden = !$('menu').hidden;
+  $('more').setAttribute('aria-expanded', !$('menu').hidden);
+};
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('#more')) hideMenu();
+});
+$('poster').onclick = () => {
+  const shot = snapshot();
+  if (!shot) return;
+  const c = document.createElement('canvas');
+  c.width = W;
+  c.height = H;
+  const g = c.getContext('2d');
+  g.drawImage(background, 0, 0);
+  flow.paint(g, flow.still, x, y);
+  const name = source.replace(/\.[^.]+$/, '') + '-SkyDive.png';
+  c.toBlob((blob) => {
+    if (blob) saveFile(name, blob);
+  });
+};
+let original;
+$('save').onclick = async () => {
+  if (dirty) rebuild();
+  const project = config();
+  if (original) {
+    project.picture = await new Promise((resolve, reject) => {
+      const fr = new FileReader();
+      fr.onload = () => resolve(fr.result);
+      fr.onerror = reject;
+      fr.readAsDataURL(original);
+    });
+  } else project.picture = image.toDataURL();
+  saveFile(
+    project.source.replace(/\.[^.]+$/, '') + '.skydive',
+    new Blob([JSON.stringify(project)], { type: 'application/json' }),
+  );
+  toast('工程包含原图和参数。拖回此页面即可继续编辑。');
+};
+function restore(p) {
+  for (const k in controls) {
+    const r = controls[k][0];
+    state[k] = limit(Math.round(+p[k]), +r.min, +r.max);
+  }
+  $('words').value = p.text;
+  $('weight').value = p.weight;
+  $('color').value = p.color;
+  state.align = p.align;
+  x = p.x;
+  y = p.y;
+  syncUI();
+}
+function checkProject(p) {
+  if (
+    p.version !== 1 ||
+    typeof p.text !== 'string' ||
+    typeof p.source !== 'string' ||
+    !/^#[a-f0-9]{6}$/i.test(p.color) ||
+    !['left', 'center', 'right'].includes(p.align) ||
+    !['auto', '9:16', '3:4', '1:1', '4:3', '16:9'].includes(p.ratio) ||
+    !['400', '550', '680', '800'].includes(p.weight) ||
+    ![p.crop, p.x, p.y, ...Object.keys(controls).map((k) => p[k])].every(Number.isFinite) ||
+    !/^data:image\/(png|jpeg|avif|webp|bmp);base64,/i.test(p.picture)
+  )
+    throw Error('工程格式不正确。');
+}
+function example() {
+  loadToken++;
+  if (image !== sample) image?.close?.();
+  source = '暮色山湖.png';
+  image = sample ??= landscape();
+  original = null;
+  $('ratio').value = '9:16';
+  renderBackground(true);
+  restore({
+    ...settings,
+    align: 'left',
+    fontSize: 108,
+    spacing: 137,
+    text: '去见山海\n也去见自己',
+    x: 122,
+    y: 440,
+    weight: '680',
+    color: '#ffffff',
+  });
+  rebuild();
+  if (flow) pause(flow.compare);
+}
+async function loadFile(file) {
+  if (!file) return;
+  const token = ++loadToken;
+  try {
+    let p,
+      blob = file;
+    if (/\.skydive$/i.test(file.name)) {
+      p = JSON.parse(await file.text());
+      checkProject(p);
+      blob = await (await fetch(p.picture)).blob();
+    } else if (!/^image\/(png|jpeg|webp|bmp|avif)$/i.test(file.type))
+      throw Error('请选择 PNG、JPEG、WebP、AVIF、BMP 或 .skydive 文件。');
+    const input = await createImageBitmap(blob, { imageOrientation: 'from-image' });
+    if (token !== loadToken) {
+      input.close();
+      return;
+    }
+    if (
+      Math.min(input.width, input.height) < 32 ||
+      Math.max(input.width / input.height, input.height / input.width) > 100
+    ) {
+      input.close();
+      throw Error('图片过小或比例过长。');
+    }
+    const wasSample = image === sample && $('words').value === '去见山海\n也去见自己';
+    if (image !== sample) image?.close?.();
+    source = p ? p.source : file.name;
+    original = blob;
+    image = input;
+    $('ratio').value = p ? p.ratio : 'auto';
+    renderBackground(true, p?.crop);
+    if (p) restore(p);
+    rebuild();
+    if (flow) pause(flow.still);
+    if (!p && wasSample) {
+      $('words').focus({ preventScroll: true });
+      $('words').select();
+    }
+    toast(p ? '已打开工程。' : '图片已导入，输入文字后自动预览。', 2200);
+  } catch (err) {
+    toast(err.name === 'EncodingError' ? '无法解码图片，请换用 PNG 或 JPEG。' : err.message);
+  }
+}
+$('example').onclick = example;
+$('picker').onclick = $('import').onclick = () => $('file').click();
+$('file').onchange = () => {
+  loadFile($('file').files[0]);
+  $('file').value = '';
+};
+window.addEventListener('dragover', (e) => {
+  if (e.dataTransfer.types.includes('Files')) {
+    e.preventDefault();
+    $('drop').hidden = false;
+  }
+});
+window.addEventListener('dragleave', (e) => {
+  if (!e.relatedTarget) $('drop').hidden = true;
+});
+window.addEventListener('drop', (e) => {
+  e.preventDefault();
+  $('drop').hidden = true;
+  loadFile(e.dataTransfer.files[0]);
+});
+window.addEventListener('paste', (e) => {
+  const file = e.clipboardData.files[0];
+  if (file) {
+    e.preventDefault();
+    loadFile(file);
+  }
+});
+new ResizeObserver(fit).observe($('space'));
+example();
+
+;
+// Offline H.264 and Apple Live Photo export. A snapshot freezes edits during encoding.
+(() => {
+  'use strict';
+  const bytes = (...v) => Uint8Array.of(...v),
+    ascii = (s) => new TextEncoder().encode(s);
+  const u16 = (n) => bytes(n >>> 8, n),
+    u32 = (n) => bytes(n >>> 24, n >>> 16, n >>> 8, n),
+    zero = (n) => new Uint8Array(n);
+  function join(...parts) {
+    const out = zero(parts.reduce((n, p) => n + p.length, 0));
+    let i = 0;
+    for (const p of parts) {
+      out.set(p, i);
+      i += p.length;
+    }
+    return out;
+  }
+  const box = (type, ...parts) => join(u32(8 + parts.reduce((n, p) => n + p.length, 0)), ascii(type), ...parts);
+  const full = (type, ...parts) => box(type, u32(0), ...parts);
+  const ints = (...v) => join(...v.map(u32));
+  const matrix = ints(65536, 0, 0, 0, 65536, 0, 0, 0, 1 << 30);
+  const fps = 60,
+    tick = 10,
+    scale = fps * tick;
+  const stamp = () => Math.floor(Date.now() / 1000) + 2082844800;
+  function movie({ samples, keys, config, colors, W, H, still }, id) {
+    const count = samples.length,
+      duration = count * tick;
+    const live = !!id,
+      now = stamp(),
+      time = ints(now, now),
+      width = W * 65536,
+      height = H * 65536;
+    const ftyp = live
+      ? box('ftyp', ascii('qt  '), u32(0), ascii('qt  '))
+      : box('ftyp', ascii('isom'), u32(512), ascii('isomiso2avc1mp41'));
+    const mvhd = full(
+      'mvhd',
+      time,
+      ints(scale, duration, 65536),
+      u16(256),
+      zero(10),
+      matrix,
+      zero(24),
+      u32(live ? 3 : 2),
+    );
+    const offset = ftyp.length + 8;
+    const videoSize = samples.reduce((n, a) => n + a.length, 0);
+    const marker = live ? join(ints(9, 1), bytes(0)) : zero(0);
+    const dataRef = full('dref', u32(1), box(live ? 'alis' : 'url ', u32(1)));
+    const dataHandler = box('hdlr', u32(0), ascii('dhlralisappl'), zero(8), bytes(0));
+    function track(meta) {
+      const n = meta ? 1 : count,
+        delay = meta ? still * tick : 0;
+      const tkhd = box(
+        'tkhd',
+        u32(live ? 15 : 7),
+        time,
+        ints(meta ? 2 : 1, 0, delay + n * tick),
+        zero(16),
+        matrix,
+        meta ? zero(8) : ints(width, height),
+      );
+      const edts = box(
+        'edts',
+        full('elst', u32(meta ? 2 : 1), meta ? ints(delay, -1, 65536) : zero(0), ints(n * tick, 0, 65536)),
+      );
+      const mdhd = full('mdhd', time, ints(scale, n * tick), u16(0x55c4), u16(0));
+      const hdlr = full(
+        'hdlr',
+        live ? ascii('mhlr') : zero(4),
+        ascii(meta ? 'meta' : 'vide'),
+        live ? ascii('appl') : zero(4),
+        zero(8),
+        bytes(0),
+      );
+      const header = meta
+        ? box('gmhd', full('gmin', u16(64), u16(32768), u16(32768), u16(32768), zero(4)))
+        : box('vmhd', u32(1), zero(8));
+      const entry = meta
+        ? box(
+            'mebx',
+            zero(6),
+            u16(1),
+            box(
+              'keys',
+              box(
+                '\0\0\0\x01',
+                box('keyd', ascii('mdtacom.apple.quicktime.still-image-time')),
+                box('dtyp', ints(0, 65)),
+              ),
+            ),
+          )
+        : box(
+            'avc1',
+            zero(6),
+            u16(1),
+            zero(16),
+            u16(W),
+            u16(H),
+            ints(72 << 16, 72 << 16, 0),
+            u16(1),
+            zero(32),
+            u16(24),
+            u16(65535),
+            box('avcC', config),
+            box('colr', ascii(live ? 'nclc' : 'nclx'), ...colors.map(u16), live ? zero(0) : bytes(0)),
+            box('pasp', ints(1, 1)),
+          );
+      const stbl = box(
+        'stbl',
+        full('stsd', u32(1), entry),
+        full('stts', ints(1, n, tick)),
+        meta ? zero(0) : full('stss', ints(keys.length, ...keys)),
+        full('stsc', ints(1, 1, n, 1)),
+        meta ? full('stsz', ints(9, 1)) : full('stsz', ints(0, n, ...samples.map((a) => a.length))),
+        full('stco', ints(1, offset + (meta ? videoSize : 0))),
+      );
+      return box(
+        'trak',
+        tkhd,
+        edts,
+        box('mdia', mdhd, hdlr, box('minf', header, live ? dataHandler : zero(0), box('dinf', dataRef), stbl)),
+      );
+    }
+    const meta = live
+      ? box(
+          'meta',
+          full('hdlr', zero(4), ascii('mdta'), zero(14)),
+          full('keys', u32(1), box('mdta', ascii('com.apple.quicktime.content.identifier'))),
+          box('ilst', box('\0\0\0\x01', box('data', ints(1, 0), ascii(id)))),
+        )
+      : zero(0);
+    return new Blob(
+      [
+        ftyp,
+        u32(8 + videoSize + marker.length),
+        ascii('mdat'),
+        ...samples,
+        marker,
+        box('moov', mvhd, track(false), live ? track(true) : zero(0), meta),
+      ],
+      { type: live ? 'video/quicktime' : 'video/mp4' },
+    );
+  }
+  // Big-endian TIFF, ExifIFD and Apple MakerNote tag 17. All offsets within the
+  // MakerNote are relative to its own header. The matching MOV uses a timed mebx sample.
+  async function pairedJPEG({ cover: jpeg, W, H }, id) {
+    const note = join(
+      ascii('Apple iOS\0'),
+      u16(1),
+      ascii('MM'),
+      u16(1),
+      u16(17),
+      u16(2),
+      ints(37, 32, 0),
+      ascii(id),
+      bytes(0),
+    );
+    const field = (tag, type, len, value) => join(u16(tag), u16(type), ints(len, value));
+    const exif = join(
+      ascii('Exif\0\0MM'),
+      u16(42),
+      u32(8),
+      u16(1),
+      field(0x8769, 4, 1, 26),
+      u32(0),
+      u16(4),
+      field(0x927c, 7, note.length, 80),
+      field(0xa001, 3, 1, 65536),
+      field(0xa002, 4, 1, W),
+      field(0xa003, 4, 1, H),
+      u32(0),
+      note,
+      bytes(0),
+    );
+    const a = new Uint8Array(await jpeg.arrayBuffer());
+    const start = a[2] === 255 && a[3] === 224 ? 4 + a[4] * 256 + a[5] : 2;
+    return new Blob([a.subarray(0, start), bytes(255, 225), u16(exif.length + 2), exif, a.subarray(start)], {
+      type: 'image/jpeg',
+    });
+  }
+  async function encode({ W, H, x, y, flow, background }, progress) {
+    const { count, still, stillFrame } = flow;
+    if (!window.VideoEncoder) throw Error('请在这台 Mac 上用新版 Chrome 打开预览。');
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const g = canvas.getContext('2d', { alpha: false });
+    const rate = Math.min(65000000, Math.max(8000000, Math.round(W * H * 12)));
+    const options = {
+      codec: W * H > 3500000 ? 'avc1.640034' : 'avc1.640033',
+      width: W,
+      height: H,
+      framerate: fps,
+      bitrate: rate,
+      latencyMode: 'realtime',
+      avc: { format: 'avc' },
+    };
+    if (!(await VideoEncoder.isConfigSupported(options)).supported)
+      throw Error('当前浏览器不支持这个尺寸的 H.264 编码，请使用 Mac 上的 Chrome。');
+    const samples = [],
+      keys = [];
+    let config,
+      colors = [1, 1, 1],
+      failure,
+      cover;
+    const encoder = new VideoEncoder({
+      error: (e) => (failure = e),
+      output(chunk, meta) {
+        if (chunk.timestamp !== Math.round((samples.length * 1e6) / fps))
+          failure = Error('编码帧顺序异常，请使用 Chrome。');
+        const cfg = meta?.decoderConfig;
+        if (cfg?.description) {
+          config = new Uint8Array(cfg.description);
+          const c = cfg.colorSpace;
+          if (c)
+            colors = [
+              c.primaries === 'bt470bg' ? 5 : 1,
+              c.transfer === 'iec61966-2-1' ? 13 : 1,
+              c.matrix === 'smpte170m' ? 6 : c.matrix === 'bt470bg' ? 5 : 1,
+            ];
+        }
+        const v = zero(chunk.byteLength);
+        chunk.copyTo(v);
+        if (chunk.type === 'key') keys.push(samples.length + 1);
+        samples.push(v);
+      },
+    });
+    try {
+      encoder.configure(options);
+      for (let i = 0; i < count; i++) {
+        const started = performance.now();
+        while (encoder.encodeQueueSize > 5 && !failure) {
+          if (performance.now() - started > 30000) throw Error('编码超时，请降低输出分辨率后重试。');
+          await new Promise((r) => setTimeout(r, 5));
+        }
+        if (failure) throw failure;
+        if (i <= stillFrame) {
+          g.drawImage(background, 0, 0);
+          flow.paint(g, i, x, y);
+        }
+        if (i === still) cover = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 1));
+        const ts = Math.round((i * 1e6) / fps);
+        const frame = new VideoFrame(canvas, {
+          timestamp: ts,
+          duration: Math.round(((i + 1) * 1e6) / fps) - ts,
+        });
+        try {
+          encoder.encode(frame, { keyFrame: i % 60 === 0 });
+        } finally {
+          frame.close();
+        }
+        if (i % 6 === 0) {
+          progress(i);
+          await new Promise((r) => setTimeout(r, 0));
+        }
+      }
+      await encoder.flush();
+      if (failure) throw failure;
+      if (!config || samples.length !== count || !cover || keys[0] !== 1)
+        throw Error('编码不完整，请重新导出。');
+      return { samples, keys, config, colors, cover, W, H, still };
+    } finally {
+      if (encoder.state !== 'closed') encoder.close();
+    }
+  }
+  // Lossless, uncompressed ZIP for browsers without a writable directory handle.
+  async function zip(files) {
+    const table = Uint32Array.from({ length: 256 }, (_, x) => {
+      for (let i = 0; i < 8; i++) x = (x >>> 1) ^ (x & 1 ? 0xedb88320 : 0);
+      return x;
+    });
+    const le = (n) => u32(n).reverse(),
+      short = (n) => u16(n).reverse();
+    const parts = [],
+      directory = [];
+    const d = new Date(),
+      day = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+    let offset = 0;
+    for (const [name, blob] of files) {
+      const label = ascii(name),
+        a = new Uint8Array(await blob.arrayBuffer());
+      let crc = -1;
+      for (const v of a) crc = table[(crc ^ v) & 255] ^ (crc >>> 8);
+      const fields = join(
+        short(20),
+        short(2048),
+        zero(4),
+        short(day),
+        le(~crc),
+        le(a.length),
+        le(a.length),
+        short(label.length),
+        short(0),
+      );
+      const head = join(le(0x04034b50), fields, label);
+      parts.push(head, blob);
+      directory.push(join(le(0x02014b50), short(20), fields, zero(10), le(offset), label));
+      offset += head.length + a.length;
+    }
+    const central = join(...directory);
+    return new Blob(
+      [
+        ...parts,
+        central,
+        le(0x06054b50),
+        zero(4),
+        short(files.length),
+        short(files.length),
+        le(central.length),
+        le(offset),
+        short(0),
+      ],
+      { type: 'application/zip' },
+    );
+  }
+  function download(name, file) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(file);
+    a.download = name;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 120000);
+  }
+  const buttons = Array.from(document.querySelectorAll('[data-export]'));
+  const status = $('exportStatus');
+  // Keep the selected parent, never the generated JPG/MOV subfolder.
+  // Only the native picker grants access. Restoring a handle never writes to it.
+  const locationKey = 'skydive-live:' + location.pathname;
+  let lastFolder = null;
+  function showLastFolder(name) {
+    if (!name) return;
+    const label = '上次实况目录 · ' + name;
+    document.querySelectorAll('.last-folder').forEach((el) => {
+      el.textContent = el.title = label;
+      el.hidden = false;
+    });
+    document.querySelector('[data-export="live"]').title = label;
+  }
+  async function folderStore(folder) {
+    const db = await new Promise((resolve, reject) => {
+      const open = indexedDB.open('SkyDiveStudio-exports', 1);
+      open.onupgradeneeded = () => open.result.createObjectStore('locations');
+      open.onsuccess = () => resolve(open.result);
+      open.onerror = () => reject(open.error);
+    });
+    try {
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction('locations', folder ? 'readwrite' : 'readonly');
+        const store = tx.objectStore('locations');
+        const request = folder ? store.put(folder, locationKey) : store.get(locationKey);
+        tx.oncomplete = () => resolve(request.result);
+        tx.onabort = () => reject(tx.error);
+      });
+    } finally {
+      db.close();
+    }
+  }
+  if (window.showDirectoryPicker) {
+    try {
+      showLastFolder(localStorage.getItem(locationKey));
+    } catch {}
+    folderStore()
+      .then((folder) => {
+        if (lastFolder || folder?.kind !== 'directory') return;
+        lastFolder = folder;
+        showLastFolder(folder.name);
+      })
+      .catch(() => {});
+  }
+  function rememberFolder(folder) {
+    lastFolder = folder;
+    showLastFolder(folder.name);
+    try {
+      localStorage.setItem(locationKey, folder.name);
+    } catch {}
+    // Private browsing or restricted file origins may not persist directory handles.
+    folderStore(folder).catch(() => {});
+  }
+  async function chooseFolder() {
+    const options = { mode: 'readwrite', id: 'sky-dive' };
+    if (!lastFolder) return window.showDirectoryPicker(options);
+    try {
+      return await window.showDirectoryPicker({ ...options, startIn: lastFolder });
+    } catch (e) {
+      if (e.name !== 'NotFoundError' && e.name !== 'TypeError') throw e;
+      return window.showDirectoryPicker(options);
+    }
+  }
+  let cached = null,
+    working = false;
+  async function run(kind) {
+    if (working) return;
+    const shot = studio.snapshot();
+    if (!shot) return;
+    const {
+      x,
+      y,
+      source,
+      key,
+      flow: { count },
+    } = shot;
+    working = true;
+    studio.busy(true);
+    buttons.forEach((b) => (b.disabled = true));
+    const label = 'X ' + x + ' · Y ' + y;
+    const id = crypto.randomUUID().toUpperCase();
+    const name =
+      source
+        .replace(/\.[^.]+$/, '')
+        .replace(/[\\/:*?"<>|]/g, '_')
+        .slice(0, 60) +
+      '-SkyDive-' +
+      id.slice(0, 8);
+    let folder;
+    try {
+      if (kind === 'live' && window.showDirectoryPicker) {
+        status.textContent = '选择保存位置，将新建一个实况文件夹。';
+        try {
+          folder = await chooseFolder();
+          rememberFolder(folder);
+        } catch (e) {
+          if (e.name === 'AbortError') throw e;
+          folder = null;
+        }
+      }
+      if (!cached || cached.key !== key) {
+        status.textContent = '正在准备原尺寸画面…';
+        const result = await encode(
+          shot,
+          (i) => (status.textContent = label + ' · 正在编码 ' + Math.round((i * 100) / count) + '%'),
+        );
+        cached = { key, result };
+      }
+      const result = cached.result;
+      if (kind === 'mp4') {
+        download(name + '.mp4', movie(result));
+        status.textContent = label + ' · 已发起 MP4 下载。';
+        return;
+      }
+      const pair = [
+        [name + '.JPG', await pairedJPEG(result, id)],
+        [name + '.MOV', movie(result, id)],
+      ];
+      if (folder) {
+        try {
+          const dir = await folder.getDirectoryHandle(name, { create: true });
+          for (const [file, blob] of pair) {
+            const handle = await dir.getFileHandle(file, { create: true });
+            const writer = await handle.createWritable();
+            await writer.write(blob);
+            await writer.close();
+            if ((await handle.getFile()).size !== blob.size) throw Error('文件未完整写入');
+          }
+          status.textContent =
+            label + ' · 已保存到 ' + folder.name + '/' + name + '。将 JPG 和 MOV 一起导入「照片」。';
+          return;
+        } catch {
+          status.textContent = '无法写入完整配对，正在生成 ZIP…';
+        }
+      }
+      download(name + '.zip', await zip(pair));
+      status.textContent = label + ' · 请解压 ZIP，将 JPG 和 MOV 一起导入「照片」。';
+    } catch (e) {
+      status.textContent = e.name === 'AbortError' ? '已取消导出。' : '导出失败 · ' + e.message;
+      if (e.name !== 'AbortError') console.error(e);
+    } finally {
+      working = false;
+      studio.busy(false);
+      buttons.forEach((b) => (b.disabled = false));
+    }
+  }
+  for (const button of buttons) button.onclick = () => run(button.dataset.export);
+})();
+
+    </script>
+  </body>
+</html>
